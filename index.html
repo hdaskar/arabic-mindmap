@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arabic Grammar Mind Map</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+        
+        function App() {
+            const [nodes, setNodes] = useState([
+                { id: 1, textAr: 'كَلِمَة', textEn: 'Meaningful word', x: 600, y: 80, color: '#d97706' },
+                { id: 2, textAr: 'اِسْم', textEn: 'Noun', x: 300, y: 220, color: '#f59e0b' },
+                { id: 3, textAr: 'فِعْل', textEn: 'Verb', x: 600, y: 220, color: '#f59e0b' },
+                { id: 4, textAr: 'حَرْف', textEn: 'Particle', x: 900, y: 220, color: '#f59e0b' },
+                { id: 5, textAr: 'مُرَكَّب', textEn: 'Meaningful construct', x: 600, y: 360, color: '#3b82f6' },
+                { id: 6, textAr: 'تَامّ', textEn: 'Complete (sentences)', x: 400, y: 500, color: '#dc2626' },
+                { id: 7, textAr: 'نَاقِص', textEn: 'Incomplete (phrases)', x: 800, y: 500, color: '#dc2626' },
+                { id: 8, textAr: 'جُمْلَة إِسْمِيَّة', textEn: 'Nominal', x: 300, y: 640, color: '#ef4444' },
+                { id: 9, textAr: 'جُمْلَة فِعْلِيَّة', textEn: 'Verbal', x: 500, y: 640, color: '#ef4444' },
+                { id: 10, textAr: 'مُرَكَّب تَوْصِيفِي', textEn: 'Descriptive', x: 800, y: 640, color: '#6366f1' },
+                { id: 11, textAr: 'مُرَكَّب إِشَارِي', textEn: 'Pointing', x: 800, y: 730, color: '#6366f1' },
+                { id: 12, textAr: 'مُرَكَّب إِضَافِي', textEn: 'Possessive', x: 800, y: 820, color: '#6366f1' },
+                { id: 13, textAr: 'مُرَكَّب جِوَارِي', textEn: 'Prepositional', x: 800, y: 910, color: '#6366f1' },
+                { id: 14, textAr: 'مُرَكَّب عَطْفِي', textEn: 'Conjunctional', x: 800, y: 1000, color: '#6366f1' }
+            ]);
+            
+            const [zoom, setZoom] = useState(1);
+            const [lang, setLang] = useState('both');
+            const svgRef = useRef(null);
+            
+            const connections = [
+                [1,2],[1,3],[1,4],[3,5],[5,6],[5,7],[6,8],[6,9],[7,10],[7,11],[7,12],[7,13],[7,14]
+            ];
+            
+            const getText = (n) => lang === 'arabic' ? n.textAr : lang === 'english' ? n.textEn : n.textAr + '\n' + n.textEn;
+            
+            return (
+                <div className="min-h-screen bg-white p-6">
+                    <h1 className="text-4xl font-bold text-center mb-6">Arabic Grammar Mind Map</h1>
+                    <div className="bg-gray-50 rounded-xl p-4 max-w-7xl mx-auto">
+                        <div className="flex gap-2 mb-4">
+                            <button onClick={() => setZoom(Math.min(zoom+0.1,2))} className="px-3 py-2 bg-blue-600 text-white rounded">+</button>
+                            <button onClick={() => setZoom(Math.max(zoom-0.1,0.5))} className="px-3 py-2 bg-blue-600 text-white rounded">-</button>
+                            <button onClick={() => setLang('both')} className={`px-3 py-1 rounded ${lang==='both'?'bg-blue-600 text-white':'bg-gray-200'}`}>Both</button>
+                            <button onClick={() => setLang('arabic')} className={`px-3 py-1 rounded ${lang==='arabic'?'bg-blue-600 text-white':'bg-gray-200'}`}>عربي</button>
+                            <button onClick={() => setLang('english')} className={`px-3 py-1 rounded ${lang==='english'?'bg-blue-600 text-white':'bg-gray-200'}`}>EN</button>
+                        </div>
+                        <div className="overflow-auto bg-gray-100 rounded-lg">
+                            <svg ref={svgRef} width="1200" height="1100" style={{transform:`scale(${zoom})`}}>
+                                {connections.map(([f,t],i) => {
+                                    const from = nodes.find(n=>n.id===f);
+                                    const to = nodes.find(n=>n.id===t);
+                                    return <line key={i} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={from.color} strokeWidth="2" opacity="0.6"/>;
+                                })}
+                                {nodes.map(n => {
+                                    const lines = getText(n).split('\n');
+                                    return (
+                                        <g key={n.id}>
+                                            <rect x={n.x-70} y={n.y-35} width="140" height="70" rx="8" fill={n.color} style={{filter:'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'}}/>
+                                            {lines.map((line,i) => (
+                                                <text key={i} x={n.x} y={n.y+(i-(lines.length-1)/2)*14} textAnchor="middle" dominantBaseline="middle" fill="black" fontSize="12" fontWeight="600">
+                                                    {line.substring(0,18)}
+                                                </text>
+                                            ))}
+                                        </g>
+                                    );
+                                })}
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<App/>, document.getElementById('root'));
+    </script>
+</body>
+</html>
